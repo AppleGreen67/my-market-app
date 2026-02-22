@@ -22,6 +22,10 @@ openApiGenerate {
     ]
 }
 
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+}
+
 sourceSets.main.java.srcDir "$buildDir/generated/src/main/java"
 
 compileJava.dependsOn tasks.openApiGenerate

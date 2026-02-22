@@ -21,8 +21,6 @@ services:
       context: .
       dockerfile: pay-service/Dockerfile
     restart: always
-    ports:
-      - "8081:8080"
     networks:
       - app-network
 
