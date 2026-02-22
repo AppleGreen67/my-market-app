@@ -21,6 +21,23 @@ spring:
       redis:
         time-to-live: PT10M    # TTL по умолчанию для кешей
 
+  security:
+    oauth2:
+      client:
+        provider:
+          keycloak:
+            authorization-uri: http://localhost:8082/realms/master/protocol/openid-connect/auth
+            token-uri: http://keycloak:8080/realms/master/protocol/openid-connect/token
+            jwk-set-uri: http://keycloak:8080/realms/master/protocol/openid-connect/certs
+        registration:
+          keycloak:
+            authorizationGrantType: authorization_code
+            provider: keycloak
+            client-id: yandex-test
+            client-secret: tz14KuorSnsOfpVOteoRW4nnJ5Gd4xnn
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: openid, profile, email
+
 
 logging:
   level:
