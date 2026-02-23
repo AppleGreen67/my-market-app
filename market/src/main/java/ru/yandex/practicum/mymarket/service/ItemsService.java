@@ -27,9 +27,13 @@ public class ItemsService {
 
     @Transactional
     public Mono<List<List<ItemDto>>> getItems(Long userId, String search, String sort, Integer pageNumber, Integer pageSize) {
+        System.out.println("getItems userId=" + userId);
         return itemsCache.findAll(search, sort, pageNumber, pageSize)
                 .collectList()
                 .flatMapMany(itemsList -> {
+                    if (userId == -1)
+                        return Flux.fromIterable(itemsList);
+
                     List<Long> ids = itemsList.stream().map(ItemDto::getId).toList();
                     return cartRepository.findItems(userId, ids)
                             .collectMap(CartItem::getItemId, CartItem::getCount)
@@ -56,7 +60,7 @@ public class ItemsService {
                 .map(tuple -> {
                     ItemDto itemDto = tuple.getT1();
                     CartItem cartItem = tuple.getT2();
-                    if (cartItem.getCount()!= null)
+                    if (cartItem.getCount() != null)
                         itemDto.setCount(cartItem.getCount());
                     return itemDto;
                 });
