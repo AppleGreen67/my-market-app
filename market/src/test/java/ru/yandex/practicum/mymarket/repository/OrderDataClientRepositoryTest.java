@@ -75,7 +75,7 @@ class OrderDataClientRepositoryTest {
 
     @Test
     void findAll() {
-        Long userId = 17L;
+        String userId = "17";
 
         StepVerifier.create(orderDatabaseClientRepository.findAll(userId))
                 .expectNextMatches(orderDto -> {
@@ -111,7 +111,7 @@ class OrderDataClientRepositoryTest {
 
     @Test
     void findById() {
-        Long userId = 17L;
+        String userId = "17";
         Long orderId = 2L;
 
         StepVerifier.create(orderDatabaseClientRepository.findById(userId, orderId))

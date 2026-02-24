@@ -40,7 +40,7 @@ class ItemsServiceTest {
     @Test
     public void findById() {
         Long itemId = 1L;
-        Long userId = 17L;
+        String userId = "17";
 
         ItemDto itemDto = new ItemDto();
         itemDto.setId(itemId);
@@ -58,7 +58,7 @@ class ItemsServiceTest {
         cartItem.setCount(77);
         when(cartRepository.findItem(userId, itemId)).thenReturn(Mono.just(cartItem));
 
-        StepVerifier.create(service.find(itemId, 17L))
+        StepVerifier.create(service.find(itemId, userId))
                 .expectNextMatches(foundedItem ->{
                     assertEquals(1L, foundedItem.getId());
                     assertEquals("Бейсболка черная", foundedItem.getTitle());
@@ -76,7 +76,7 @@ class ItemsServiceTest {
     public void updateCountInCart() {
         Long itemId = 1L;
         String action = "PLUS";
-        Long userId = 17L;
+        String userId = "17";
         when(cartService.updateCart(itemId, action, userId)).thenReturn(Mono.just(1L));
 
         StepVerifier.create(service.updateCountInCart(itemId, action, userId))

@@ -36,7 +36,7 @@ class BuyServiceTest {
 
     @Test
     void buy_noCart_exception() {
-        Long userId = 1L;
+        String userId = "1";
 
         when(cartService.getCartItems(userId)).thenReturn(Flux.empty());
 
@@ -56,7 +56,7 @@ class BuyServiceTest {
 
     @Test
     void buy() {
-        Long userId = 17L;
+        String userId = "17";
 
         when(cartService.getCartItems(userId)).thenReturn(Flux.just(new ItemDto(), new ItemDto()));
 

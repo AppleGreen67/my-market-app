@@ -34,7 +34,7 @@ class BuyControllerTest {
 
     @Test
     void buy() throws Exception {
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         when(buyService.buy(any())).thenReturn(Mono.just(12L));

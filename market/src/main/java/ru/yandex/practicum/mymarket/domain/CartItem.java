@@ -3,7 +3,7 @@ package ru.yandex.practicum.mymarket.domain;
 public class CartItem {
     private Long id;
     private Long itemId;
-    private Long userId;
+    private String userId;
     private Integer count;
 
     public Long getId() {
@@ -22,11 +22,11 @@ public class CartItem {
         this.itemId = itemId;
     }
 
-    public Long getUserId() {
+    public String getUserId() {
         return userId;
     }
 
-    public void setUserId(Long userId) {
+    public void setUserId(String userId) {
         this.userId = userId;
     }
 

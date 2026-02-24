@@ -29,7 +29,7 @@ class PayControllerTest {
 
     @Test
     void payPost() {
-        Long userId = 17L;
+        String userId = "17";
         Long balance = 305L;
 
         when(balanceService.getBalance(userId)).thenReturn(balance);
@@ -53,7 +53,7 @@ class PayControllerTest {
 
     @Test
     void payPost_minus() {
-        Long userId = 17L;
+        String userId = "17";
         Long balance = 305L;
 
         when(balanceService.getBalance(userId)).thenReturn(balance);

@@ -93,7 +93,7 @@ class ItemDatabaseClientRepositoryTest {
                 })
                 .verifyComplete();
 
-        Long userId = 17L;
+        String userId = "17";
 
         databaseClient.sql("insert into cart_items (user_id, item_id, item_count) values (:user_id, :item_id, :item_count)")
                 .bind("user_id", userId)

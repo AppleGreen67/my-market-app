@@ -20,8 +20,7 @@ paths:
           required: true
           description: Уникальный идентификатор пользователя
           schema:
-            type: integer
-            format: int64
+            type: string
       responses:
         '200':
           description: Успешный ответ
@@ -93,8 +92,7 @@ components:
         - amount
       properties:
         userId:
-          type: integer
-          format: int64
+          type: string
         amount:
           type: integer
           format: int64
@@ -106,8 +104,7 @@ components:
         - balance
       properties:
         userId:
-          type: integer
-          format: int64
+          type: string
         balance:
           type: integer
           format: int64

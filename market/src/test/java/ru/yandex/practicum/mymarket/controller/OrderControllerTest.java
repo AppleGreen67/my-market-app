@@ -44,7 +44,7 @@ class OrderControllerTest {
                 new OrderItemDto(2L, "title2", 22L, 222),
                 new OrderItemDto(3L, "title3", 33L, 333));
 
-        Long userId = 17L;
+        String userId = "17";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         when(orderService.getOrders(userId))
@@ -66,7 +66,7 @@ class OrderControllerTest {
     @Test
     void getOrder() {
         Long orderId = 1L;
-        Long userId = 17l;
+        String userId = "17";
 
         List<OrderItemDto> items = Arrays.asList(new OrderItemDto(1L, "title1", 11L, 111),
                 new OrderItemDto(2L, "title2", 22L, 222),

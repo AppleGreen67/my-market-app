@@ -4,5 +4,5 @@ import reactor.core.publisher.Mono;
 
 public interface IUserService {
 
-    Mono<Long> getCurrentUserId();
+    Mono<String> getCurrentUserId();
 }

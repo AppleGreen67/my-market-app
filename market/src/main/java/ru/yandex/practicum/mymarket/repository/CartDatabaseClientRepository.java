@@ -18,7 +18,7 @@ public class CartDatabaseClientRepository {
         this.databaseClient = databaseClient;
     }
 
-    public Flux<ItemDto> findByUserId(Long userId) {
+    public Flux<ItemDto> findByUserId(String userId) {
         return databaseClient.sql("""
                         select i.*, ci.item_count as item_count, ci.user_id from items i
                         right join cart_items ci on i.id = ci.item_id
@@ -36,7 +36,7 @@ public class CartDatabaseClientRepository {
                 .all().switchIfEmpty(Flux.empty());
     }
 
-    public Mono<CartItem> findByUserIdAndItemId(Long userId, Long itemId) {
+    public Mono<CartItem> findByUserIdAndItemId(String userId, Long itemId) {
         return databaseClient.sql("""
                         select ci.* from cart_items ci
                         where ci.user_id = :user_id and ci.item_id = :item_id""")
@@ -46,7 +46,7 @@ public class CartDatabaseClientRepository {
                     CartItem cartItem = new CartItem();
                     cartItem.setId(row.get("id", Long.class));
                     cartItem.setItemId(row.get("item_id", Long.class));
-                    cartItem.setUserId(row.get("user_id", Long.class));
+                    cartItem.setUserId(row.get("user_id", String.class));
                     cartItem.setCount(row.get("item_count", Integer.class));
                     return cartItem;
                 })
@@ -54,7 +54,7 @@ public class CartDatabaseClientRepository {
     }
 
 
-    public Flux<CartItem> findItems(Long userId, List<Long> itemIds) {
+    public Flux<CartItem> findItems(String userId, List<Long> itemIds) {
         return databaseClient.sql("""
                         select ci.* from cart_items ci
                         where ci.user_id = :user_id and ci.item_id in (:item_ids)
@@ -65,7 +65,7 @@ public class CartDatabaseClientRepository {
                     CartItem cartItem = new CartItem();
                     cartItem.setId(row.get("id", Long.class));
                     cartItem.setItemId(row.get("item_id", Long.class));
-                    cartItem.setUserId(row.get("user_id", Long.class));
+                    cartItem.setUserId(row.get("user_id", String.class));
                     cartItem.setCount(row.get("item_count", Integer.class));
                     return cartItem;
                 })
@@ -73,7 +73,7 @@ public class CartDatabaseClientRepository {
                 .switchIfEmpty(Flux.empty());
     }
 
-    public Mono<CartItem> findItem(Long userId, Long id) {
+    public Mono<CartItem> findItem(String userId, Long id) {
         return databaseClient.sql("""
                         select ci.* from cart_items ci
                         where ci.user_id = :user_id and ci.item_id = :item_id
@@ -84,7 +84,7 @@ public class CartDatabaseClientRepository {
                     CartItem cartItem = new CartItem();
                     cartItem.setId(row.get("id", Long.class));
                     cartItem.setItemId(row.get("item_id", Long.class));
-                    cartItem.setUserId(row.get("user_id", Long.class));
+                    cartItem.setUserId(row.get("user_id", String.class));
                     cartItem.setCount(row.get("item_count", Integer.class));
                     return cartItem;
                 })
@@ -101,7 +101,7 @@ public class CartDatabaseClientRepository {
                 .rowsUpdated();
     }
 
-    public Mono<Long> updateItem(Long userId, Long itemId, Integer count) {
+    public Mono<Long> updateItem(String userId, Long itemId, Integer count) {
         return databaseClient.sql("update cart_items set item_count = :count where user_id = :user_id and item_id = :item_id")
                 .bind("count", count)
                 .bind("user_id", userId)
@@ -110,7 +110,7 @@ public class CartDatabaseClientRepository {
                 .rowsUpdated();
     }
 
-    public Mono<Long> deleteItem(Long userId, Long itemId) {
+    public Mono<Long> deleteItem(String userId, Long itemId) {
         return databaseClient.sql("delete from cart_items where item_id = :item_id and user_id = :user_id")
                 .bind("user_id", userId)
                 .bind("item_id", itemId)
@@ -118,7 +118,7 @@ public class CartDatabaseClientRepository {
                 .rowsUpdated();
     }
 
-    public Mono<Long> deleteAll(Long userId) {
+    public Mono<Long> deleteAll(String userId) {
         return databaseClient.sql("delete from cart_items where user_id = :user_id")
                 .bind("user_id", userId)
                 .fetch()

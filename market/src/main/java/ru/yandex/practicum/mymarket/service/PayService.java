@@ -22,7 +22,7 @@ public class PayService {
 
     private WebClient webClient = WebClient.create("http://pay:8080");
 
-    public Mono<Boolean> checkBalance(Long userId, Mono<Long> sum) {
+    public Mono<Boolean> checkBalance(String userId, Mono<Long> sum) {
         return manager.authorize(OAuth2AuthorizeRequest
                         .withClientRegistrationId("yandex")
                         .principal("system")
@@ -38,7 +38,7 @@ public class PayService {
                 .flatMap(userBalance -> sum.map(s -> userBalance.getBalance() - s >= 0));
     }
 
-    public Mono<Boolean> pay(Long userId, Long sum) {
+    public Mono<Boolean> pay(String userId, Long sum) {
         return manager.authorize(OAuth2AuthorizeRequest
                         .withClientRegistrationId("yandex")
                         .principal("system")
@@ -54,7 +54,7 @@ public class PayService {
                 .map(userBalance -> userBalance.getBalance() >= 0);
     }
 
-    private PayRequest createPayRequest(Long userId, Long sum) {
+    private PayRequest createPayRequest(String userId, Long sum) {
         PayRequest payRequest = new PayRequest();
         payRequest.setUserId(userId);
         payRequest.setAmount(sum);

@@ -50,7 +50,7 @@ class CartControllerTest {
                 new ItemDto(2L, "title2", "description2", "imageUrl", 22L, 222),
                 new ItemDto(3L, "title3", "description3", "imageUrl", 33L, 333));
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         when(cartService.getCartItems(userId)).thenReturn(items);
@@ -88,7 +88,7 @@ class CartControllerTest {
                 new ItemDto(2L, "title2", "description2", "imageUrl", 22L, 222),
                 new ItemDto(3L, "title3", "description3", "imageUrl", 33L, 333));
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         when(cartService.updateCart(id, action, userId)).thenReturn(Mono.just(1L));
@@ -127,7 +127,7 @@ class CartControllerTest {
                 new ItemDto(2L, "title2", "description2", "imageUrl", 22L, 222),
                 new ItemDto(3L, "title3", "description3", "imageUrl", 33L, 333));
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         when(cartService.updateCart(id, action, userId)).thenReturn(Mono.just(1L));
@@ -165,7 +165,7 @@ class CartControllerTest {
         Flux<ItemDto> items = Flux.just(itemDto,
                 new ItemDto(3L, "title3", "description3", "imageUrl", 33L, 333));
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         when(cartService.updateCart(id, action, userId)).thenReturn(Mono.just(1L));

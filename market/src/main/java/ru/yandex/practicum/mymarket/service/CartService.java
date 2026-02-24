@@ -21,11 +21,11 @@ public class CartService {
         this.cartDatabaseClientRepository = cartDatabaseClientRepository;
     }
 
-    public Flux<ItemDto> getCartItems(Long userId) {
+    public Flux<ItemDto> getCartItems(String userId) {
         return cartDatabaseClientRepository.findByUserId(userId);
     }
 
-    public Mono<Long> updateCart(Long itemId, String action, Long userId) {
+    public Mono<Long> updateCart(Long itemId, String action, String userId) {
         return cartDatabaseClientRepository.findByUserIdAndItemId(userId, itemId)
                 .flatMap(cartItem -> {
                     Integer newCount = getCount(cartItem.getCount(), action);
@@ -37,7 +37,7 @@ public class CartService {
                 .switchIfEmpty(addItem(userId, itemId));
     }
 
-    private Mono<Long> addItem(Long userId, Long itemId) {
+    private Mono<Long> addItem(String userId, Long itemId) {
         return itemsCache.findById(itemId)
                 .map(item -> {
                     CartItem cartItem = new CartItem();
@@ -50,7 +50,7 @@ public class CartService {
                 .flatMap(cartDatabaseClientRepository::saveItem);
     }
 
-    public Mono<Long> deleteAll(Long userId) {
+    public Mono<Long> deleteAll(String userId) {
         return cartDatabaseClientRepository.deleteAll(userId);
     }
 

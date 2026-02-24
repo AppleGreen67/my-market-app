@@ -23,16 +23,16 @@ public class OrderService {
         this.orderRepository = orderRepository;
     }
 
-    public Flux<OrderDto> getOrders(Long userId) {
+    public Flux<OrderDto> getOrders(String userId) {
         return orderRepository.findAll(userId);
     }
 
-    public Mono<OrderDto> find(Long userId, Long orderId) {
+    public Mono<OrderDto> find(String userId, Long orderId) {
         return orderRepository.findById(userId, orderId)
                 .switchIfEmpty(Mono.error(new NoSuchElementException("Заказ не найден: " + orderId)));
     }
 
-    public Mono<Long> create(Long userId) {
+    public Mono<Long> create(String userId) {
         Order order = new Order();
         order.setUserId(userId);
         return orderCrudRepository.save(order).map(Order::getId);

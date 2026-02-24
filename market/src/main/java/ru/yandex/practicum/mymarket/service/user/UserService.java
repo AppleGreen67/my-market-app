@@ -3,17 +3,17 @@ package ru.yandex.practicum.mymarket.service.user;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.oidc.IdTokenClaimAccessor;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
 @Service
 public class UserService implements IUserService {
-    public Mono<Long> getCurrentUserId() {
+    public Mono<String> getCurrentUserId() {
         return getCurrentOidcUser()
-                .map(oidcUser -> Long.valueOf(oidcUser.getSubject().hashCode()))
-                .switchIfEmpty(Mono.just(-1L));
-//        return Mono.just(1L);
+                .map(IdTokenClaimAccessor::getSubject)
+                .switchIfEmpty(Mono.just("empty"));
     }
 
     public Mono<OidcUser> getCurrentOidcUser() {
