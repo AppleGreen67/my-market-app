@@ -26,27 +26,19 @@ spring:
       client:
         provider:
           keycloak:
-            authorization-uri: http://localhost:8082/realms/master/protocol/openid-connect/auth
             token-uri: http://keycloak:8080/realms/master/protocol/openid-connect/token
             jwk-set-uri: http://keycloak:8080/realms/master/protocol/openid-connect/certs
         registration:
-          keycloak:
-            authorizationGrantType: authorization_code
-            provider: keycloak
-            client-id: yandex-test
-            client-secret: tz14KuorSnsOfpVOteoRW4nnJ5Gd4xnn
-            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
-            scope: openid, profile, email
           yandex:
             provider: keycloak
             authorizationGrantType: client_credentials
             client-id: pay-client
             client-secret: meHKVgdNa8EXks8QFF9WuaZjcoFnoirS
             scope: profile
-            clientAuthenticationMethod: client_secret_post # Способ передачи секрета
+            clientAuthenticationMethod: client_secret_post
 
 
 logging:
   level:
-    org.springframework.r2dbc.core.DefaultDatabaseClient: DEBUG # заодно включим логирование SQL-запросов
-    io.r2dbc: DEBUG # и добавим больше деталей (не включать в настоящем приложении)
+    org.springframework.r2dbc.core.DefaultDatabaseClient: DEBUG
+    io.r2dbc: DEBUG
