@@ -3,10 +3,14 @@ package ru.yandex.practicum.mymarket.controller;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
+import ru.yandex.practicum.mymarket.config.SecurityConfig;
 import ru.yandex.practicum.mymarket.dto.ItemDto;
 import ru.yandex.practicum.mymarket.service.ItemsService;
 import ru.yandex.practicum.mymarket.service.user.IUserService;
@@ -24,6 +28,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @WebFluxTest(ItemsController.class)
+@Import(SecurityConfig.class)
+//@AutoConfigureWebTestClient
 class ItemsControllerTest {
 
     @MockitoBean
@@ -206,7 +212,7 @@ class ItemsControllerTest {
         String sort = "UNKNOWN";
 
         try {
-            webTestClient.post()
+            webTestClient.get()
                     .uri("/items?sort={sort}", sort)
                     .exchange()
                     .expectStatus().isOk()
@@ -225,6 +231,22 @@ class ItemsControllerTest {
     }
 
     @Test
+    void changeCount_notAuthorised() {
+        Long id = 1L;
+        String action = "PLUS";
+        String userId = "1";
+
+        webTestClient.post()
+                .uri("/items?id={id}&action={action}", id, action)
+                .exchange()
+                .expectStatus().isUnauthorized();
+
+        verify(userService, never()).getCurrentUserId();
+        verify(itemsService, never()).updateCountInCart(id, action, userId);
+    }
+
+    @Test
+    @WithMockUser
     void changeCount_allParams_plus() {
         Long id = 1L;
         String action = "PLUS";
@@ -253,6 +275,7 @@ class ItemsControllerTest {
     }
 
     @Test
+    @WithMockUser
     void changeCount_plus() {
         Long id = 1L;
         String action = "PLUS";
@@ -277,6 +300,7 @@ class ItemsControllerTest {
     }
 
     @Test
+    @WithMockUser
     void changeCount_minus() {
         Long id = 1L;
         String action = "MINUS";
@@ -300,6 +324,7 @@ class ItemsControllerTest {
     }
 
     @Test
+    @WithMockUser
     void changeCount_exception() {
         long id = 1L;
         String action = "unknow";
@@ -349,6 +374,23 @@ class ItemsControllerTest {
     }
 
     @Test
+    void changeItemCount_notAuthorised() {
+        Long id = 1L;
+        String action = "PLUS";
+        String userId = "1";
+
+
+        webTestClient.post()
+                .uri("/items/{id}?action={action}", id, action)
+                .exchange()
+                .expectStatus().isUnauthorized();
+
+        verify(userService, never()).getCurrentUserId();
+        verify(itemsService, never()).updateCountInCart(id, action, userId);
+    }
+
+    @Test
+    @WithMockUser
     void changeItemCount_plus() {
         Long id = 1L;
         String action = "PLUS";
@@ -377,6 +419,7 @@ class ItemsControllerTest {
     }
 
     @Test
+    @WithMockUser
     void changeItemCount_minus() {
         Long id = 1L;
         String action = "MINUS";
@@ -405,6 +448,7 @@ class ItemsControllerTest {
     }
 
     @Test
+    @WithMockUser
     void changeItemCount_exception() {
         long id = 1L;
         String action = "unknow";

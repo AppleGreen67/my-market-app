@@ -4,10 +4,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import ru.yandex.practicum.mymarket.config.SecurityConfig;
 import ru.yandex.practicum.mymarket.dto.OrderDto;
 import ru.yandex.practicum.mymarket.dto.OrderItemDto;
 import ru.yandex.practicum.mymarket.service.OrderService;
@@ -17,11 +20,14 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @WebFluxTest(OrderController.class)
+@Import(SecurityConfig.class)
 class OrderControllerTest {
 
     @MockitoBean
@@ -39,6 +45,17 @@ class OrderControllerTest {
     }
 
     @Test
+    void getOrders_notAuthorised() {
+        webTestClient.get()
+                .uri("/orders")
+                .exchange()
+                .expectStatus().isUnauthorized();
+
+        verify(orderService, never()).getOrders(any());
+    }
+
+    @Test
+    @WithMockUser
     void getOrders() {
         List<OrderItemDto> items = Arrays.asList(new OrderItemDto(1L, "title1", 11L, 111),
                 new OrderItemDto(2L, "title2", 22L, 222),
@@ -64,6 +81,19 @@ class OrderControllerTest {
     }
 
     @Test
+    void getOrder_notAuthorised() {
+        Long orderId = 1L;
+
+        webTestClient.get()
+                .uri("/orders/{id}?newOrder={newOrder}", orderId, false)
+                .exchange()
+                .expectStatus().isUnauthorized();
+
+        verify(orderService, never()).find(any(), eq(orderId));
+    }
+
+    @Test
+    @WithMockUser
     void getOrder() {
         Long orderId = 1L;
         String userId = "17";

@@ -4,10 +4,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import ru.yandex.practicum.mymarket.config.SecurityConfig;
 import ru.yandex.practicum.mymarket.dto.ItemDto;
 import ru.yandex.practicum.mymarket.service.CartService;
 import ru.yandex.practicum.mymarket.service.PayService;
@@ -24,6 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @WebFluxTest(CartController.class)
+@Import(SecurityConfig.class)
 class CartControllerTest {
 
     @MockitoBean
@@ -45,8 +49,22 @@ class CartControllerTest {
     }
 
     @Test
-    void getCartItems(){
-         Flux<ItemDto> items = Flux.just(new ItemDto(1L, "title1", "description1", "imageUrl", 11L, 111),
+    void getCartItems_notAuthorised() {
+        webTestClient.get()
+                .uri("/cart/items")
+                .exchange()
+                .expectStatus().isUnauthorized();
+
+        verify(userService, never()).getCurrentUserId();
+        verify(cartService, never()).getCartItems(any());
+        verify(sumService, never()).calculateSum(any(Flux.class));
+        verify(payService, never()).checkBalance(any(), any());
+    }
+
+    @Test
+    @WithMockUser
+    void getCartItems() {
+        Flux<ItemDto> items = Flux.just(new ItemDto(1L, "title1", "description1", "imageUrl", 11L, 111),
                 new ItemDto(2L, "title2", "description2", "imageUrl", 22L, 222),
                 new ItemDto(3L, "title3", "description3", "imageUrl", 33L, 333));
 
@@ -79,6 +97,24 @@ class CartControllerTest {
     }
 
     @Test
+    void changeCount_notAuthorised() {
+        long id = 1L;
+        String action = "PLUS";
+        String userId = "1";
+
+        webTestClient.post()
+                .uri("/cart/items?id={id}&action={action}", id, action)
+                .exchange()
+                .expectStatus().isUnauthorized();
+
+        verify(userService, never()).getCurrentUserId();
+        verify(cartService, never()).updateCart(id, action, userId);
+        verify(sumService, never()).calculateSum(any(Flux.class));
+        verify(payService, never()).checkBalance(eq(userId), any());
+    }
+
+    @Test
+    @WithMockUser
     void changeCount_plus() {
         long id = 1L;
         String action = "PLUS";
@@ -118,6 +154,7 @@ class CartControllerTest {
     }
 
     @Test
+    @WithMockUser
     void changeCount_minus() {
         long id = 1L;
         String action = "MINUS";
@@ -157,7 +194,8 @@ class CartControllerTest {
     }
 
     @Test
-    void changeCount_delete(){
+    @WithMockUser
+    void changeCount_delete() {
         long id = 1L;
         String action = "DELETE";
 
@@ -194,6 +232,7 @@ class CartControllerTest {
     }
 
     @Test
+    @WithMockUser
     void changeCount_exception() {
         long id = 1L;
         String action = "unknown";
