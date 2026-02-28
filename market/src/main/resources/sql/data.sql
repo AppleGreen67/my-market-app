@@ -30,6 +30,13 @@ create table order_items (
 );
 --------------------------------------------
 
+drop table if exists users;
+create table users (
+         username varchar(50) primary key,
+         password_hash varchar(100) not null
+);
+--------------------------------------------
+
 INSERT INTO items (title, description, img_path, price)
 VALUES ('Бейсболка черная', 'Очень модная бейсболка черного цвета', '2.jpg', 1500);
 
@@ -41,3 +48,10 @@ VALUES ('Футбольный мяч', 'Классный мяч для игры 
 
 INSERT INTO items (title, description, img_path, price)
 VALUES ('Зонтик', 'Зонтик, который всегда пригодится', '3.jpg', 2000);
+--------------------------------------------
+
+insert into users (username, password_hash)
+values ('User1', '$2a$10$qKyJWbamC3v2bXR9wyCTaei8JpwMiLprgMyzhx89OcZzxfUYKMNk2');
+
+insert into users (username, password_hash)
+values ('User2', '$2a$10$kDO36UktWUcHWb79xmEn5eR9f7r.MzrYzgNvsiq3aPgGYKqskKXbG');
