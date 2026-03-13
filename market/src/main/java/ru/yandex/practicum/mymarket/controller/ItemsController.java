@@ -14,6 +14,7 @@ import ru.yandex.practicum.mymarket.controller.request.ChangeItemCountRequest;
 import ru.yandex.practicum.mymarket.dto.Paging;
 import ru.yandex.practicum.mymarket.service.ItemsService;
 import ru.yandex.practicum.mymarket.service.user.IUserService;
+import ru.yandex.practicum.mymarket.utils.UserUtils;
 
 @Controller
 @RequestMapping("/items")
@@ -46,6 +47,7 @@ public class ItemsController {
                         Rendering.view("items")
                                 .modelAttribute("items", itemsService.getItems(userId, search, sort, pageNumber, pageSize))
                                 .modelAttribute("paging", new Paging(pageNumber, pageSize))
+                                .modelAttribute("authOk", UserUtils.isLogged(userId))
                                 .build()));
     }
 
@@ -78,6 +80,7 @@ public class ItemsController {
                 .flatMap(userId -> itemsService.find(id, userId)
                         .map(itemDto -> Rendering.view("item")
                                 .modelAttribute("item", itemDto)
+                                .modelAttribute("authOk", UserUtils.isLogged(userId))
                                 .build())
                         .switchIfEmpty(Mono.just(Rendering.redirectTo("error").build())));
     }
@@ -95,6 +98,7 @@ public class ItemsController {
                             .then(itemsService.find(id, userId))
                         .map(itemDto -> Rendering.view("item")
                                 .modelAttribute("item", itemDto)
+                                .modelAttribute("authOk", UserUtils.isLogged(userId))
                                 .build()));
     }
 }

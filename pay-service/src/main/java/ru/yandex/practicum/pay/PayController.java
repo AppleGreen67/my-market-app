@@ -23,7 +23,7 @@ public class PayController implements PaymentApi {
     public Mono<ResponseEntity<UserBalance>> payPost(@RequestBody Mono<PayRequest> payRequest, @Parameter(hidden = true) final ServerWebExchange exchange) {
 
         return payRequest.map(request -> {
-            Long userId = request.getUserId();
+            String userId = request.getUserId();
 
             System.out.println("POST pay for user "+ userId);
 

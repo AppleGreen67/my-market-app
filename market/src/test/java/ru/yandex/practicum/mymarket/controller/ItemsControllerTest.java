@@ -3,11 +3,14 @@ package ru.yandex.practicum.mymarket.controller;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import ru.yandex.practicum.mymarket.config.SecurityConfig;
 import ru.yandex.practicum.mymarket.dto.ItemDto;
 import ru.yandex.practicum.mymarket.service.ItemsService;
 import ru.yandex.practicum.mymarket.service.user.IUserService;
@@ -25,6 +28,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @WebFluxTest(ItemsController.class)
+@Import(SecurityConfig.class)
+//@AutoConfigureWebTestClient
 class ItemsControllerTest {
 
     @MockitoBean
@@ -51,7 +56,7 @@ class ItemsControllerTest {
                 new ItemDto(5L, "title5", "description5", "imageUrl", 55L, 555),
                 new ItemDto(6L, "title6", "description6", "imageUrl", 66L, 666));
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         when(itemsService.getItems(eq(userId), any(), any(), any(), any()))
@@ -85,7 +90,7 @@ class ItemsControllerTest {
                 new ItemDto(2L, "title2", "description2", "imageUrl", 22L, 222),
                 new ItemDto(3L, "title3", "description3", "imageUrl", 33L, 333));
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         when(itemsService.getItems(userId, search, sort, pageNumber, pageSize))
@@ -117,7 +122,7 @@ class ItemsControllerTest {
                 new ItemDto(2L, "title2", "description2", "imageUrl", 22L, 222),
                 new ItemDto(3L, "title3", "description3", "imageUrl", 33L, 333));
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         when(itemsService.getItems(eq(userId), any(), eq(sort), any(), any()))
@@ -148,7 +153,7 @@ class ItemsControllerTest {
                 new ItemDto(2L, "title2", "description2", "imageUrl", 22L, 222),
                 new ItemDto(3L, "title3", "description3", "imageUrl", 33L, 333));
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         when(itemsService.getItems(eq(userId), any(), eq(sort), any(), any()))
@@ -179,7 +184,7 @@ class ItemsControllerTest {
                 new ItemDto(2L, "title2", "description2", "imageUrl", 22L, 222),
                 new ItemDto(3L, "title3", "description3", "imageUrl", 33L, 333));
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         when(itemsService.getItems(eq(userId), any(), eq(sort), any(), any()))
@@ -207,7 +212,7 @@ class ItemsControllerTest {
         String sort = "UNKNOWN";
 
         try {
-            webTestClient.post()
+            webTestClient.get()
                     .uri("/items?sort={sort}", sort)
                     .exchange()
                     .expectStatus().isOk()
@@ -226,21 +231,37 @@ class ItemsControllerTest {
     }
 
     @Test
+    void changeCount_notAuthorised() {
+        Long id = 1L;
+        String action = "PLUS";
+        String userId = "1";
+
+        webTestClient.post()
+                .uri("/items?id={id}&action={action}", id, action)
+                .exchange()
+                .expectStatus().isUnauthorized();
+
+        verify(userService, never()).getCurrentUserId();
+        verify(itemsService, never()).updateCountInCart(id, action, userId);
+    }
+
+    @Test
+    @WithMockUser
     void changeCount_allParams_plus() {
-        long id = 1L;
+        Long id = 1L;
         String action = "PLUS";
         String search = "descr";
         String sort = "NO";
         Integer pageNumber = 2;
         Integer pageSize = 3;
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         ItemDto itemDto = new ItemDto(1L, "title1", "description1", "imageUrl", 0L, 777);
         when(itemsService.updateCountInCart(id, action, userId)).thenReturn(Mono.just(1L));
 
-        when(itemsService.find(userId, userId)).thenReturn(Mono.just(itemDto));
+        when(itemsService.find(id, userId)).thenReturn(Mono.just(itemDto));
 
         webTestClient.post()
                 .uri("/items?id={id}&action={action}&search={search}&sort={sort}&pageNumber={pageNumber}&pageSize={pageSize}",
@@ -254,17 +275,18 @@ class ItemsControllerTest {
     }
 
     @Test
+    @WithMockUser
     void changeCount_plus() {
-        long id = 1L;
+        Long id = 1L;
         String action = "PLUS";
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         ItemDto itemDto = new ItemDto(1L, "title1", "description1", "imageUrl", 0L, 777);
         when(itemsService.updateCountInCart(id, action, userId)).thenReturn((Mono.just(1L)));
 
-        when(itemsService.find(userId, userId)).thenReturn(Mono.just(itemDto));
+        when(itemsService.find(id, userId)).thenReturn(Mono.just(itemDto));
 
         webTestClient.post()
                 .uri("/items?id={id}&action={action}", id, action)
@@ -278,17 +300,18 @@ class ItemsControllerTest {
     }
 
     @Test
+    @WithMockUser
     void changeCount_minus() {
-        long id = 1L;
+        Long id = 1L;
         String action = "MINUS";
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         ItemDto itemDto = new ItemDto(1L, "title1", "description1", "imageUrl", 0L, 776);
         when(itemsService.updateCountInCart(id, action, userId)).thenReturn((Mono.just(1L)));
 
-        when(itemsService.find(userId, userId)).thenReturn(Mono.just(itemDto));
+        when(itemsService.find(id, userId)).thenReturn(Mono.just(itemDto));
 
         webTestClient.post()
                 .uri("/items?id={id}&action={action}", id, action)
@@ -301,6 +324,7 @@ class ItemsControllerTest {
     }
 
     @Test
+    @WithMockUser
     void changeCount_exception() {
         long id = 1L;
         String action = "unknow";
@@ -326,9 +350,9 @@ class ItemsControllerTest {
 
     @Test
     void getItem() {
-        long id = 1L;
+        Long id = 1L;
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         ItemDto itemDto = new ItemDto(1L, "title1", "description1", "imageUrl", 0L, 0);
@@ -350,17 +374,34 @@ class ItemsControllerTest {
     }
 
     @Test
+    void changeItemCount_notAuthorised() {
+        Long id = 1L;
+        String action = "PLUS";
+        String userId = "1";
+
+
+        webTestClient.post()
+                .uri("/items/{id}?action={action}", id, action)
+                .exchange()
+                .expectStatus().isUnauthorized();
+
+        verify(userService, never()).getCurrentUserId();
+        verify(itemsService, never()).updateCountInCart(id, action, userId);
+    }
+
+    @Test
+    @WithMockUser
     void changeItemCount_plus() {
-        long id = 1L;
+        Long id = 1L;
         String action = "PLUS";
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         ItemDto itemDto = new ItemDto(1L, "title1", "description1", "imageUrl", 0L, 777);
         when(itemsService.updateCountInCart(id, action, userId)).thenReturn((Mono.just(1L)));
 
-        when(itemsService.find(userId, userId)).thenReturn(Mono.just(itemDto));
+        when(itemsService.find(id, userId)).thenReturn(Mono.just(itemDto));
 
         webTestClient.post()
                 .uri("/items/{id}?action={action}", id, action)
@@ -378,17 +419,18 @@ class ItemsControllerTest {
     }
 
     @Test
+    @WithMockUser
     void changeItemCount_minus() {
-        long id = 1L;
+        Long id = 1L;
         String action = "MINUS";
 
-        Long userId = 1L;
+        String userId = "1";
         when(userService.getCurrentUserId()).thenReturn(Mono.just(userId));
 
         ItemDto itemDto = new ItemDto(1L, "title1", "description1", "imageUrl", 0L, 776);
         when(itemsService.updateCountInCart(id, action, userId)).thenReturn(Mono.just(1L));
 
-        when(itemsService.find(userId, userId)).thenReturn(Mono.just(itemDto));
+        when(itemsService.find(id, userId)).thenReturn(Mono.just(itemDto));
 
         webTestClient.post()
                 .uri("/items/{id}?action={action}", id, action)
@@ -406,6 +448,7 @@ class ItemsControllerTest {
     }
 
     @Test
+    @WithMockUser
     void changeItemCount_exception() {
         long id = 1L;
         String action = "unknow";

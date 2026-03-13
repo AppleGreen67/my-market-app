@@ -42,7 +42,7 @@ class CartServiceTest {
 
     @Test
     void getCartItems() {
-        Long userId = 1L;
+        String userId = "1";
 
         ItemDto itemDto1 = new ItemDto();
         itemDto1.setId(2L);
@@ -64,7 +64,7 @@ class CartServiceTest {
 
     @Test
     void updateCart_update() {
-        Long userId = 1L;
+        String userId = "1";
 
         Long itemId = 1L;
         String action = "PLUS";
@@ -104,7 +104,7 @@ class CartServiceTest {
 
     @Test
     void updateCart_delete() {
-        Long userId = 1L;
+        String userId = "1";
 
         Long itemId = 1L;
         String action = "MINUS";
@@ -136,7 +136,7 @@ class CartServiceTest {
 
     @Test
     void updateCart_noCartItem() {
-        Long userId = 1L;
+        String userId = "1";
 
         Long itemId = 1L;
         String action = "PLUS";

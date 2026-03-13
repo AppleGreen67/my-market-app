@@ -19,7 +19,7 @@ public class BalanceController implements BalanceApi {
     }
 
     @Override
-    public Mono<ResponseEntity<UserBalance>> userIdBalanceGet(@PathVariable("userId") Long userId, @Parameter(hidden = true) final ServerWebExchange exchange) {
+    public Mono<ResponseEntity<UserBalance>> userIdBalanceGet(@PathVariable("userId") String userId, @Parameter(hidden = true) final ServerWebExchange exchange) {
         System.out.println("GET balance for user "+userId);
 
         UserBalance userBalance = new UserBalance();

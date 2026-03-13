@@ -16,8 +16,14 @@
                     <h2>
                         <span class="badge text-bg-success">Витрина магазина</span>
                     </h2>
-                    <a href="/orders" class="btn btn-secondary ms-auto bi bi-file-earmark-text"> Заказы</a>
-                    <a href="/cart/items" class="btn btn-secondary bi bi-cart4"> Корзина</a>
+                    <div th:if="${!authOk}">
+                        <a href="/login"  class="btn btn-primary" > Вход</a>
+                    </div>
+                    <div th:if="${authOk}">
+                        <a href="/logout" class="btn btn-primary" > Выход</a>
+                        <a href="/orders" class="btn btn-secondary ms-auto bi bi-file-earmark-text"> Заказы</a>
+                        <a href="/cart/items" class="btn btn-secondary bi bi-cart4"> Корзина</a>
+                    </div>
                     <a href="/items" class="btn btn-secondary bi bi-arrow-left-square"> Главная</a>
                 </div>
             </div>
@@ -32,14 +38,16 @@
                             <span class="badge text-bg-success justify-content-end" th:text="${item.price()}+' руб.'"></span>
                         </h5>
                         <p class="card-text" th:text="${item.description()}"></p>
-                        <form th:action="@{${'/items/'+item.id()}}" method="post">
-                            <div class="hstack gap-3">
-                                <button type="submit" class="btn btn-outline-secondary" name="action" value="MINUS">-</button>
-                                <span th:text="${item.count()}"></span>
-                                <button type="submit" class="btn btn-outline-secondary" name="action" value="PLUS">+</button>
-                                <button type="submit" class="btn btn-warning ms-auto bi bi-cart4" name="action" value="PLUS" th:if="${item.count()==0}"></button>
-                            </div>
-                        </form>
+                        <div th:if="${authOk}">
+                            <form th:action="@{${'/items/'+item.id()}}" method="post">
+                                <div class="hstack gap-3">
+                                    <button type="submit" class="btn btn-outline-secondary" name="action" value="MINUS">-</button>
+                                    <span th:text="${item.count()}"></span>
+                                    <button type="submit" class="btn btn-outline-secondary" name="action" value="PLUS">+</button>
+                                    <button type="submit" class="btn btn-warning ms-auto bi bi-cart4" name="action" value="PLUS" th:if="${item.count()==0}"></button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>

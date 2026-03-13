@@ -19,7 +19,7 @@ class OrderRepositoryTest {
     @Test
     public void create() {
         Order order = new Order();
-        order.setUserId(17L);
+        order.setUserId("17");
         orderCrudRepository.save(order).block();
 
         assertNotNull(order.getId());

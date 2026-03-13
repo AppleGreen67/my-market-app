@@ -15,6 +15,7 @@ import ru.yandex.practicum.mymarket.service.CartService;
 import ru.yandex.practicum.mymarket.service.PayService;
 import ru.yandex.practicum.mymarket.service.SumService;
 import ru.yandex.practicum.mymarket.service.user.IUserService;
+import ru.yandex.practicum.mymarket.utils.UserUtils;
 
 @Controller
 @RequestMapping("/cart/items")
@@ -43,6 +44,7 @@ public class CartController {
                             .modelAttribute("items", itemDtoFlux)
                             .modelAttribute("total", sum)
                             .modelAttribute("showPayButton", payService.checkBalance(userId, sum))
+                            .modelAttribute("authOk", UserUtils.isLogged(userId))
                             .build());
                 });
     }
@@ -64,6 +66,7 @@ public class CartController {
                                     .modelAttribute("total", sum)
                                     .modelAttribute("items", itemDtoFlux)
                                     .modelAttribute("showPayButton", payService.checkBalance(userId, sum))
+                                    .modelAttribute("authOk", UserUtils.isLogged(userId))
                                     .build());
                         }
                 );

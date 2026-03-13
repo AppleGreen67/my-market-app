@@ -10,6 +10,7 @@ import reactor.core.publisher.Mono;
 import ru.yandex.practicum.mymarket.controller.request.OrderRequest;
 import ru.yandex.practicum.mymarket.service.OrderService;
 import ru.yandex.practicum.mymarket.service.user.IUserService;
+import ru.yandex.practicum.mymarket.utils.UserUtils;
 
 @Controller
 @RequestMapping("/orders")
@@ -26,8 +27,9 @@ public class OrderController {
     @GetMapping
     public Mono<Rendering> getOrders() {
         return userService.getCurrentUserId()
-                .flatMap(userId-> Mono.just(Rendering.view("orders")
+                .flatMap(userId -> Mono.just(Rendering.view("orders")
                         .modelAttribute("orders", orderService.getOrders(userId))
+                        .modelAttribute("authOk", UserUtils.isLogged(userId))
                         .build()));
     }
 
@@ -36,8 +38,9 @@ public class OrderController {
                                     @ModelAttribute OrderRequest request) {
 
         return userService.getCurrentUserId()
-                .flatMap(userId-> Mono.just(Rendering.view("order")
-                .modelAttribute("order", orderService.find(userId, id))
-                .build()));
+                .flatMap(userId -> Mono.just(Rendering.view("order")
+                        .modelAttribute("order", orderService.find(userId, id))
+                        .modelAttribute("authOk", UserUtils.isLogged(userId))
+                        .build()));
     }
 }

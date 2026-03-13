@@ -84,7 +84,7 @@ class CartDatabaseClientRepositoryTest {
                 .expectNextCount(0)
                 .verifyComplete();
 
-        Long userId = 17L;
+        String userId = "17";
 
         StepVerifier.create(repository.findByUserId(userId))
                 .expectNextCount(0)

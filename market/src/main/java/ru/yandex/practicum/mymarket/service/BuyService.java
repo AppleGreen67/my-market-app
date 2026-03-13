@@ -23,7 +23,7 @@ public class BuyService {
     }
 
     @Transactional
-    public Mono<Long> buy(Long userId) {
+    public Mono<Long> buy(String userId) {
         return cartService.getCartItems(userId)
                 .switchIfEmpty(Mono.error(new NoSuchElementException("Корзина не найдена для пользователя: " + userId)))
                 .collectList()

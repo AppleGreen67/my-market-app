@@ -23,7 +23,7 @@ public class OrderDatabaseClientRepository {
         this.databaseClient = databaseClient;
     }
 
-    public Flux<OrderDto> findAll(Long userId) {
+    public Flux<OrderDto> findAll(String userId) {
         return databaseClient.sql("""
                         select i.id, i.title, i.price, oi.order_id, oi.item_count as item_count, o.user_id
                         from orders o
@@ -39,7 +39,6 @@ public class OrderDatabaseClientRepository {
                             .setPrice(row.get("price", Long.class))
                             .setOrderId(row.get("order_id", Long.class))
                             .setItemCount(row.get("item_count", Integer.class));
-
                     return itemFull;
                 })
                 .all().switchIfEmpty(Flux.empty())
@@ -56,7 +55,7 @@ public class OrderDatabaseClientRepository {
     }
 
 
-    public Mono<OrderDto> findById(Long userId, Long orderId) {
+    public Mono<OrderDto> findById(String userId, Long orderId) {
         return databaseClient.sql("""
                         select i.id, i.title, i.price, oi.order_id, oi.item_count as item_count, o.user_id
                         from orders o
